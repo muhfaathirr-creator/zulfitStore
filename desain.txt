@@ -1,0 +1,108 @@
+========================================
+DESAIN APLIKASI TOKO ONLINE
+========================================
+
+A. ARSITEKTUR & STRUKTUR FILE
+----------------------------------------
+tokoonline/
+|
+|--- index.php             # Halaman utama, menampilkan produk untuk user
+|--- register.php          # Halaman pendaftaran user baru
+|--- login.php             # Halaman login user
+|--- cart.php              # Halaman keranjang belanja
+|--- checkout.php          # Halaman untuk proses checkout
+|--- logout.php            # Proses untuk logout user
+|
+|--- admin/
+|    |--- index.php        # Dashboard utama admin (e.g., lihat pesanan, kelola produk)
+|    |--- login.php        # Halaman login khusus admin
+|    |--- products.php     # Halaman untuk CRUD (Create, Read, Update, Delete) produk
+|    |--- orders.php       # Halaman untuk melihat dan mengelola pesanan masuk
+|
+|--- includes/
+|    |--- db.php           # File koneksi ke database MySQL
+|    |--- header.php       # Bagian atas halaman HTML (termasuk nav-bar)
+|    |--- footer.php       # Bagian bawah halaman HTML
+|    |--- functions.php    # Fungsi-fungsi PHP yang sering digunakan
+|
+|--- asset/
+|    |--- img/             # Tempat menyimpan gambar produk (e.g., cake.jpg)
+|    |--- css/             # (Opsional) Untuk file CSS kustom
+|    |--- js/              # (Opsional) Untuk file JavaScript kustom
+|
+|--- desain.txt            # File ini
+
+B. SKEMA DATABASE MYSQL
+----------------------------------------
+Nama Database: tokoonline
+
+1. Tabel Pengguna (users)
+   - Untuk menyimpan data user yang mendaftar.
+   CREATE TABLE users (
+       id INT(11) PRIMARY KEY AUTO_INCREMENT,
+       username VARCHAR(100) NOT NULL UNIQUE,
+       email VARCHAR(100) NOT NULL UNIQUE,
+       password VARCHAR(255) NOT NULL,
+       full_name VARCHAR(150) NOT NULL,
+       address TEXT,
+       phone_number VARCHAR(20),
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+
+2. Tabel Produk (products)
+   - Untuk menyimpan data produk yang dijual.
+   CREATE TABLE products (
+       id INT(11) PRIMARY KEY AUTO_INCREMENT,
+       name VARCHAR(150) NOT NULL,
+       description TEXT,
+       price DECIMAL(10, 2) NOT NULL,
+       image VARCHAR(255) NOT NULL,
+       stock INT(11) DEFAULT 0,
+       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+
+3. Tabel Pesanan (orders)
+   - Untuk menyimpan data pesanan dari user.
+   CREATE TABLE orders (
+       id INT(11) PRIMARY KEY AUTO_INCREMENT,
+       user_id INT(11) NOT NULL,
+       total_amount DECIMAL(10, 2) NOT NULL,
+       status ENUM('pending', 'paid', 'shipped', 'completed', 'cancelled') DEFAULT 'pending',
+       order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+       FOREIGN KEY (user_id) REFERENCES users(id)
+   );
+
+4. Tabel Detail Pesanan (order_items)
+   - Untuk menyimpan produk apa saja yang ada di dalam satu pesanan.
+   CREATE TABLE order_items (
+       id INT(11) PRIMARY KEY AUTO_INCREMENT,
+       order_id INT(11) NOT NULL,
+       product_id INT(11) NOT NULL,
+       quantity INT(11) NOT NULL,
+       price_per_item DECIMAL(10, 2) NOT NULL,
+       FOREIGN KEY (order_id) REFERENCES orders(id),
+       FOREIGN KEY (product_id) REFERENCES products(id)
+   );
+
+
+C. ALUR KERJA APLIKASI
+----------------------------------------
+1. Alur Pengguna (User):
+   a. User membuka halaman utama (index.php) dan melihat daftar produk.
+   b. User mengklik tombol "Tambah ke Keranjang" pada produk yang diinginkan.
+   c. Informasi produk disimpan di dalam session PHP (`$_SESSION[''cart'']`).
+   d. User dapat melihat isi keranjang di halaman `cart.php`.
+   e. Dari keranjang, user menekan tombol "Checkout".
+   f. Aplikasi memeriksa apakah user sudah login.
+      - Jika BELUM, user diarahkan ke halaman `login.php`.
+      - Jika user belum punya akun, dia harus ke halaman `register.php` terlebih dahulu.
+      - Jika SUDAH, user melanjutkan ke halaman `checkout.php`.
+   g. Di halaman `checkout.php`, user mengkonfirmasi alamat dan total belanja, lalu menekan "Buat Pesanan".
+   h. Data pesanan disimpan ke tabel `orders` dan `order_items`. Keranjang belanja dikosongkan.
+
+2. Alur Admin:
+   a. Admin membuka halaman `admin/login.php` untuk masuk.
+   b. Setelah berhasil login, admin diarahkan ke `admin/index.php` (dashboard).
+   c. Dari dashboard, admin bisa mengakses menu untuk:
+      - Mengelola Produk (tambah, lihat, ubah, hapus produk) di `admin/products.php`.
+      - Melihat Pesanan Masuk (lihat detail pesanan, ubah status pesanan) di `admin/orders.php`.
